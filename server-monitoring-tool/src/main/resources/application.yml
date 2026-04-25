@@ -1,0 +1,84 @@
+spring:
+  application:
+    name: server-monitoring-tool
+
+  datasource:
+    url: jdbc:sqlserver://Q70:1433;databaseName=monitoring_db;encrypt=true;trustServerCertificate=true;loginTimeout=10;
+    username: ${DB_USER}
+    password: ${DB_PASS}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    hikari:
+      pool-name: Q70-pool
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.SQLServerDialect
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: UTC
+
+monitoring:
+  schedule:
+    cron: "0 0 * * * *"
+    enabled: true
+  thread-pool:
+    core-size: 20
+    max-size: 80
+    queue-capacity: 500
+    keep-alive-seconds: 60
+  datasource:
+    connection-timeout: 10000
+    max-pool-size: 3
+    min-idle: 1
+    idle-timeout: 300000
+    max-lifetime: 600000
+
+jasypt:
+  encryptor:
+    password: ${JASYPT_PASSWORD}
+    algorithm: PBEWithMD5AndDES
+    string-output-type: base64
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,scheduledtasks
+  endpoint:
+    health:
+      show-details: when-authorized
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+
+logging:
+  level:
+    com.empresa.monitoring: INFO
+    org.springframework.jdbc: WARN
+    com.zaxxer.hikari: WARN
